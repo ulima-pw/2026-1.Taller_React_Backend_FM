@@ -1,0 +1,74 @@
+const PlayerModal = () => {
+    return <div id="modal" className="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay">
+        <div className="absolute inset-0 bg-black/70"></div>
+        <div className="modal-box relative bg-[#1a2e1a] border border-[#2d5a27] rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#2d5a27]">
+                <h2 id="modalTitle" className="bebas text-2xl text-[#a3e635] tracking-widest">Registrar Jugador</h2>
+                <button className="text-gray-400 hover:text-white transition-colors">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <div className="px-6 py-5 space-y-5">
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2 sm:col-span-1">
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Nombre</label>
+                        <input id="f_name" type="text" placeholder="Ej. Lionel Messi"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+                    </div>
+                    <div className="col-span-2 sm:col-span-1">
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Posición</label>
+                        <select id="f_position"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635]">
+                            <option value="">Seleccionar…</option>
+                            <option>Arquero</option>
+                            <option>Defensa</option>
+                            <option>Mediocampista</option>
+                            <option>Delantero</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <div>
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Edad</label>
+                        <input id="f_age" type="number" min="15" max="45" placeholder="25"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+                    </div>
+                    <div>
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Nac.</label>
+                        <input id="f_nat" type="text" maxLength="3" placeholder="ARG"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600 uppercase" />
+                    </div>
+                    <div>
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Altura (cm)</label>
+                        <input id="f_height" type="number" min="150" max="220" placeholder="175"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+                    </div>
+                    <div>
+                        <label className="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Peso (kg)</label>
+                        <input id="f_weight" type="number" min="50" max="120" placeholder="72"
+                            className="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+                    </div>
+                </div>
+                <div>
+                    <p className="text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-3">Estadísticas (0 – 20)</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                        <div id="slider_pac"></div>
+                        <div id="slider_tec"></div>
+                        <div id="slider_dri"></div>
+                        <div id="slider_fin"></div>
+                        <div id="slider_pas"></div>
+                    </div>
+                </div>
+
+            </div>
+            <div className="px-6 py-4 border-t border-[#2d5a27] flex justify-end gap-3">
+                <button className="px-4 py-2 text-sm text-gray-300 hover:text-white border border-[#2d5a27] rounded-lg transition-colors">Cancelar</button>
+                <button className="px-5 py-2 text-sm font-semibold bg-[#a3e635] hover:bg-[#bef264] text-[#111811] rounded-lg transition-colors">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+export default PlayerModal

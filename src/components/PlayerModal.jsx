@@ -1,3 +1,43 @@
+const STATS = [
+    { key: 'pac', label: 'Pace (PAC)' },
+    { key: 'tec', label: 'Técnica (TEC)' },
+    { key: 'dri', label: 'Regate (DRI)' },
+    { key: 'fin', label: 'Finura (FIN)' },
+    { key: 'pas', label: 'Pase (PAS)' },
+];
+
+const statColor = (value) => {
+  if (value >= 16) return '#22c55e'; // green
+  if (value >= 13) return '#a3e635'; // lime
+  if (value >= 10) return '#eab308'; // yellow
+  if (value >= 7) return '#f97316'; // orange
+  return '#ef4444'; // red
+};
+
+const StatSlider = ({ stat, value, onChange }) => {
+    return (
+        <div>
+            <div className="flex justify-between items-center mb-1">
+                <label className="text-xs text-gray-300">{stat.label}</label>
+                <span
+                    className="font-bebas text-lg"
+                    style={{ color: statColor(value) }}
+                >
+                    {value}
+                </span>
+            </div>
+            <input
+                type="range"
+                min="0"
+                max="20"
+                value={value}
+                onChange={(e) => onChange(parseInt(e.target.value))}
+                className="w-full accent-[#a3e635]"
+            />
+        </div>
+    );
+};
+
 const PlayerModal = () => {
     return <div id="modal" className="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay">
         <div className="absolute inset-0 bg-black/70"></div>
@@ -53,13 +93,20 @@ const PlayerModal = () => {
                 </div>
                 <div>
                     <p className="text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-3">Estadísticas (0 – 20)</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                        <div id="slider_pac"></div>
-                        <div id="slider_tec"></div>
-                        <div id="slider_dri"></div>
-                        <div id="slider_fin"></div>
-                        <div id="slider_pas"></div>
+                    <div>
+                        <p className="text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-3">
+                            Estadísticas (0 – 20)
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                            {STATS.map((stat) => (
+                                <StatSlider
+                                    key={stat.key}
+                                    stat={stat}
+                                />
+                            ))}
+                        </div>
                     </div>
+
                 </div>
 
             </div>

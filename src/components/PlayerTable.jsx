@@ -1,6 +1,6 @@
 import PlayerRow from "./PlayerRow"
 
-const PlayerTable = () => {
+const PlayerTable = ({ players }) => {
     return <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse min-w-[900px]">
             <thead>
@@ -20,8 +20,13 @@ const PlayerTable = () => {
                 </tr>
             </thead>
             <tbody id="tableBody" className="divide-y divide-[#1e3b1e]">
-                <PlayerRow player={ { id: 1, name: "Emiliano Martínez", age: 31, nat: "ARG", position: "Arquero", height: 195, weight: 87, pac: 9,  tec: 11, dri: 7,  fin: 6,  pas: 12 } }
-                    key={"1"} />
+                {
+                    players.map((player) => {
+                        return <PlayerRow player={ player }
+                            key={ player.id } />
+                    })
+                }
+                
             </tbody>
         </table>
 

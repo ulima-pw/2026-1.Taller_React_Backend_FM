@@ -7,8 +7,26 @@ const playerService = () => {
         return data
     }
 
+    const addPlayer = async (player) => {
+        const resp = await fetch(`${RUTA_BACKEND}/api/players`, {
+            method : "post",
+            body : JSON.stringify(player),
+            headers : {
+                "Content-Type" : "application/json"
+            }
+        })
+
+        if (!resp.ok) {
+            // Error
+            console.error("Hubo error en la conexion")
+            return await resp.json()
+        }
+        return await resp.json()
+    }
+
     return {
-        getPlayers
+        getPlayers,
+        addPlayer
     }
 }
 

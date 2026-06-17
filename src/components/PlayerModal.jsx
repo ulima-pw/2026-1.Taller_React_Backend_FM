@@ -38,8 +38,10 @@ const StatSlider = ({ stat, value, onChange }) => {
     );
 };
 
-const PlayerModal = () => {
-    return <div id="modal" className="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay">
+const PlayerModal = ({ visible, addPlayer }) => {
+
+    return <div id="modal" 
+            className={ `${ !visible ? "hidden" : "" } fixed inset-0 z-50 flex items-center justify-center modal-overlay` }>
         <div className="absolute inset-0 bg-black/70"></div>
         <div className="modal-box relative bg-[#1a2e1a] border border-[#2d5a27] rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#2d5a27]">
@@ -112,7 +114,12 @@ const PlayerModal = () => {
             </div>
             <div className="px-6 py-4 border-t border-[#2d5a27] flex justify-end gap-3">
                 <button className="px-4 py-2 text-sm text-gray-300 hover:text-white border border-[#2d5a27] rounded-lg transition-colors">Cancelar</button>
-                <button className="px-5 py-2 text-sm font-semibold bg-[#a3e635] hover:bg-[#bef264] text-[#111811] rounded-lg transition-colors">Guardar</button>
+                <button className="px-5 py-2 text-sm font-semibold bg-[#a3e635] hover:bg-[#bef264] text-[#111811] rounded-lg transition-colors"
+                    onClick={ async () => {
+                        await addPlayer( { name: "Lionel Messi", age: 26, nat: "ARG", position: "Delantero", height: 194, weight: 88, pac: 18, tec: 16, dri: 15, fin: 20, pas: 13 } )
+                    } }>
+                    Guardar
+                </button>
             </div>
         </div>
     </div>

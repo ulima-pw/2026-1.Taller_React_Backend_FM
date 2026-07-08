@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Manager — Squad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .bebas { font-family: 'Bebas Neue', cursive; }
+    .stat-bar-fill {
+      transition: width 0.4s ease;
+    }
+    input[type=range] { accent-color: #a3e635; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1a2e1a; }
+    ::-webkit-scrollbar-thumb { background: #2d5a27; border-radius: 3px; }
+    .modal-overlay { animation: fadeIn 0.15s ease; }
+    .modal-box { animation: slideUp 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="bg-[#111811] text-gray-100 min-h-screen">
+
+  <!-- ── TOPBAR ── -->
+  <header class="bg-[#1a2e1a] border-b border-[#2d5a27] px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="text-[#a3e635] text-2xl">⚽</span>
+      <span class="bebas text-2xl tracking-widest text-[#a3e635]">Football Manager</span>
+      <span class="text-gray-400 text-sm ml-2 hidden sm:block">/ Plantilla</span>
+    </div>
+    <button
+      onclick="openCreateModal()"
+      class="flex items-center gap-2 bg-[#a3e635] hover:bg-[#bef264] text-[#111811] font-semibold text-sm px-4 py-2 rounded-lg transition-colors"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+      Registrar jugador
+    </button>
+  </header>
+
+  <!-- ── FILTROS ── -->
+  <div class="bg-[#152615] border-b border-[#2d5a27] px-6 py-3 flex flex-wrap gap-3 items-center">
+    <div class="relative flex-1 min-w-[180px]">
+      <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg>
+      <input id="searchInput" type="text" placeholder="Buscar jugador…" oninput="renderTable()"
+        class="w-full bg-[#1a2e1a] border border-[#2d5a27] text-sm text-gray-100 pl-9 pr-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-500" />
+    </div>
+    <select id="posFilter" onchange="renderTable()"
+      class="bg-[#1a2e1a] border border-[#2d5a27] text-sm text-gray-100 px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635]">
+      <option value="">Todas las posiciones</option>
+      <option>Arquero</option>
+      <option>Defensa</option>
+      <option>Mediocampista</option>
+      <option>Delantero</option>
+    </select>
+    <span id="playerCount" class="text-xs text-gray-400 ml-auto"></span>
+  </div>
+
+  <!-- ── TABLA ── -->
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm border-collapse min-w-[900px]">
+      <thead>
+        <tr class="bg-[#1a2e1a] text-[#a3e635] text-xs uppercase tracking-widest">
+          <th class="px-4 py-3 text-left font-semibold">Jugador</th>
+          <th class="px-3 py-3 text-center font-semibold">Pos</th>
+          <th class="px-3 py-3 text-center font-semibold">Edad</th>
+          <th class="px-3 py-3 text-center font-semibold">Nac</th>
+          <th class="px-3 py-3 text-center font-semibold">Alt</th>
+          <th class="px-3 py-3 text-center font-semibold">Peso</th>
+          <th class="px-3 py-3 text-center font-semibold w-28">PAC</th>
+          <th class="px-3 py-3 text-center font-semibold w-28">TEC</th>
+          <th class="px-3 py-3 text-center font-semibold w-28">DRI</th>
+          <th class="px-3 py-3 text-center font-semibold w-28">FIN</th>
+          <th class="px-3 py-3 text-center font-semibold w-28">PAS</th>
+          <th class="px-3 py-3 text-center font-semibold">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody" class="divide-y divide-[#1e3b1e]"></tbody>
+    </table>
+    <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+      <span class="text-5xl mb-4">🏟️</span>
+      <p class="text-gray-400 text-sm">No hay jugadores. <button onclick="openCreateModal()" class="text-[#a3e635] underline underline-offset-2">Registra el primero.</button></p>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       MODAL CREAR / EDITAR
+  ════════════════════════════════════════ -->
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay">
+    <!-- backdrop -->
+    <div class="absolute inset-0 bg-black/70" onclick="closeModal()"></div>
+    <!-- caja -->
+    <div class="modal-box relative bg-[#1a2e1a] border border-[#2d5a27] rounded-2xl shadow-2xl w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto">
+      <!-- header modal -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-[#2d5a27]">
+        <h2 id="modalTitle" class="bebas text-2xl text-[#a3e635] tracking-widest">Registrar Jugador</h2>
+        <button onclick="closeModal()" class="text-gray-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <!-- body -->
+      <div class="px-6 py-5 space-y-5">
+
+        <!-- Fila 1: Name + Position -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Nombre</label>
+            <input id="f_name" type="text" placeholder="Ej. Lionel Messi"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Posición</label>
+            <select id="f_position"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635]">
+              <option value="">Seleccionar…</option>
+              <option>Arquero</option>
+              <option>Defensa</option>
+              <option>Mediocampista</option>
+              <option>Delantero</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fila 2: Age + Nat + Height + Weight -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Edad</label>
+            <input id="f_age" type="number" min="15" max="45" placeholder="25"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Nac.</label>
+            <input id="f_nat" type="text" maxlength="3" placeholder="ARG"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600 uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Altura (cm)</label>
+            <input id="f_height" type="number" min="150" max="220" placeholder="175"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-1">Peso (kg)</label>
+            <input id="f_weight" type="number" min="50" max="120" placeholder="72"
+              class="w-full bg-[#111811] border border-[#2d5a27] text-gray-100 text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[#a3e635] placeholder-gray-600" />
+          </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div>
+          <p class="text-xs text-[#a3e635] font-semibold uppercase tracking-widest mb-3">Estadísticas (0 – 20)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+            <div id="slider_pac"></div>
+            <div id="slider_tec"></div>
+            <div id="slider_dri"></div>
+            <div id="slider_fin"></div>
+            <div id="slider_pas"></div>
+          </div>
+        </div>
+
+      </div>
+      <!-- footer -->
+      <div class="px-6 py-4 border-t border-[#2d5a27] flex justify-end gap-3">
+        <button onclick="closeModal()" class="px-4 py-2 text-sm text-gray-300 hover:text-white border border-[#2d5a27] rounded-lg transition-colors">Cancelar</button>
+        <button onclick="savePlayer()" class="px-5 py-2 text-sm font-semibold bg-[#a3e635] hover:bg-[#bef264] text-[#111811] rounded-lg transition-colors">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       MODAL ELIMINAR
+  ════════════════════════════════════════ -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-overlay">
+    <div class="absolute inset-0 bg-black/70" onclick="closeDeleteModal()"></div>
+    <div class="modal-box relative bg-[#1a2e1a] border border-red-800 rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="text-red-400 text-2xl">⚠️</span>
+        <h2 class="bebas text-2xl text-red-400 tracking-widest">Eliminar jugador</h2>
+      </div>
+      <p class="text-gray-300 text-sm mb-6">¿Estás seguro de que quieres eliminar a <span id="deletePlayerName" class="text-white font-semibold"></span>? Esta acción no se puede deshacer.</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm text-gray-300 hover:text-white border border-[#2d5a27] rounded-lg transition-colors">Cancelar</button>
+        <button onclick="confirmDelete()" class="px-5 py-2 text-sm font-semibold bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ TOAST ════ -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[100] bg-[#a3e635] text-[#111811] text-sm font-semibold px-5 py-3 rounded-xl shadow-lg" style="animation: slideUp 0.2s ease;"></div>
+
+<script>
+/* ── DATA ── */
+let players = [
+  { id: 1, name: 'Emiliano Martínez', age: 31, nat: 'ARG', position: 'Arquero',       height: 195, weight: 87, pac: 9,  tec: 11, dri: 7,  fin: 6,  pas: 12 },
+  { id: 2, name: 'Nahuel Molina',     age: 26, nat: 'ARG', position: 'Defensa',        height: 181, weight: 73, pac: 17, tec: 14, dri: 15, fin: 10, pas: 13 },
+  { id: 3, name: 'Rodrigo De Paul',   age: 30, nat: 'ARG', position: 'Mediocampista',  height: 181, weight: 76, pac: 14, tec: 16, dri: 15, fin: 12, pas: 17 },
+  { id: 4, name: 'Lionel Messi',      age: 37, nat: 'ARG', position: 'Delantero',      height: 169, weight: 67, pac: 14, tec: 20, dri: 20, fin: 19, pas: 20 },
+];
+let nextId = 5;
+let editingId = null;
+let deletingId = null;
+
+const STATS = [
+  { key: 'pac', label: 'PAC – Velocidad' },
+  { key: 'tec', label: 'TEC – Técnica' },
+  { key: 'dri', label: 'DRI – Regate' },
+  { key: 'fin', label: 'FIN – Finalización' },
+  { key: 'pas', label: 'PAS – Pase' },
+];
+
+/* ── STAT COLOR ── */
+function statColor(v) {
+  if (v >= 16) return '#a3e635';
+  if (v >= 11) return '#facc15';
+  if (v >= 6)  return '#fb923c';
+  return '#f87171';
+}
+
+/* ── STAT BAR CELL ── */
+function statCell(v) {
+  const pct = (v / 20) * 100;
+  const color = statColor(v);
+  return `<div class="flex items-center gap-2 justify-center">
+    <div class="w-16 bg-[#0d1f0d] rounded-full h-1.5 overflow-hidden">
+      <div class="h-full rounded-full stat-bar-fill" style="width:${pct}%;background:${color}"></div>
+    </div>
+    <span class="bebas text-base w-5 text-right" style="color:${color}">${v}</span>
+  </div>`;
+}
+
+/* ── POSITION BADGE ── */
+const posBadge = {
+  'Arquero':       'bg-yellow-900/60 text-yellow-300 border-yellow-700',
+  'Defensa':       'bg-blue-900/60 text-blue-300 border-blue-700',
+  'Mediocampista': 'bg-purple-900/60 text-purple-300 border-purple-700',
+  'Delantero':     'bg-red-900/60 text-red-300 border-red-700',
+};
+const posAbbr = { 'Arquero':'POR', 'Defensa':'DEF', 'Mediocampista':'MC', 'Delantero':'DEL' };
+
+/* ── RENDER TABLE ── */
+function renderTable() {
+  const q   = document.getElementById('searchInput').value.toLowerCase();
+  const pos = document.getElementById('posFilter').value;
+  const filtered = players.filter(p =>
+    p.name.toLowerCase().includes(q) &&
+    (!pos || p.position === pos)
+  );
+  document.getElementById('playerCount').textContent = `${filtered.length} jugador${filtered.length !== 1 ? 'es' : ''}`;
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+  if (!filtered.length) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+    empty.classList.add('flex');
+    return;
+  }
+  empty.classList.add('hidden');
+  empty.classList.remove('flex');
+  tbody.innerHTML = filtered.map(p => {
+    const badge = posBadge[p.position] || '';
+    const abbr  = posAbbr[p.position] || p.position;
+    return `<tr class="hover:bg-[#1a2e1a]/60 transition-colors group">
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-[#2d5a27] flex items-center justify-center text-xs font-bold text-[#a3e635] flex-shrink-0">
+            ${p.name.split(' ').map(w=>w[0]).slice(0,2).join('')}
+          </div>
+          <span class="font-medium text-gray-100">${p.name}</span>
+        </div>
+      </td>
+      <td class="px-3 py-3 text-center">
+        <span class="text-xs px-2 py-0.5 rounded border font-semibold ${badge}">${abbr}</span>
+      </td>
+      <td class="px-3 py-3 text-center text-gray-300">${p.age}</td>
+      <td class="px-3 py-3 text-center text-gray-300 uppercase tracking-widest text-xs">${p.nat}</td>
+      <td class="px-3 py-3 text-center text-gray-300">${p.height} cm</td>
+      <td class="px-3 py-3 text-center text-gray-300">${p.weight} kg</td>
+      <td class="px-3 py-3">${statCell(p.pac)}</td>
+      <td class="px-3 py-3">${statCell(p.tec)}</td>
+      <td class="px-3 py-3">${statCell(p.dri)}</td>
+      <td class="px-3 py-3">${statCell(p.fin)}</td>
+      <td class="px-3 py-3">${statCell(p.pas)}</td>
+      <td class="px-3 py-3 text-center">
+        <div class="flex items-center justify-center gap-2">
+          <button onclick="openEditModal(${p.id})" title="Editar" class="text-gray-400 hover:text-[#a3e635] transition-colors p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <button onclick="openDeleteModal(${p.id})" title="Eliminar" class="text-gray-400 hover:text-red-400 transition-colors p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── SLIDERS ── */
+function buildSliders(vals = {}) {
+  STATS.forEach(s => {
+    const v = vals[s.key] ?? 10;
+    document.getElementById(`slider_${s.key}`).innerHTML = `
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label class="text-xs text-gray-300">${s.label}</label>
+          <span id="val_${s.key}" class="bebas text-lg" style="color:${statColor(v)}">${v}</span>
+        </div>
+        <input type="range" min="0" max="20" value="${v}" id="sl_${s.key}"
+          oninput="updateSlider('${s.key}',this.value)"
+          class="w-full" />
+      </div>`;
+  });
+}
+
+function updateSlider(key, v) {
+  const el = document.getElementById(`val_${key}`);
+  el.textContent = v;
+  el.style.color = statColor(parseInt(v));
+}
+
+/* ── MODAL CREAR ── */
+function openCreateModal() {
+  editingId = null;
+  document.getElementById('modalTitle').textContent = 'Registrar Jugador';
+  clearForm();
+  buildSliders();
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+/* ── MODAL EDITAR ── */
+function openEditModal(id) {
+  const p = players.find(x => x.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Editar Jugador';
+  document.getElementById('f_name').value     = p.name;
+  document.getElementById('f_position').value = p.position;
+  document.getElementById('f_age').value      = p.age;
+  document.getElementById('f_nat').value      = p.nat;
+  document.getElementById('f_height').value   = p.height;
+  document.getElementById('f_weight').value   = p.weight;
+  buildSliders({ pac: p.pac, tec: p.tec, dri: p.dri, fin: p.fin, pas: p.pas });
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function clearForm() {
+  ['f_name','f_position','f_age','f_nat','f_height','f_weight'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+/* ── GUARDAR ── */
+function savePlayer() {
+  const name     = document.getElementById('f_name').value.trim();
+  const position = document.getElementById('f_position').value;
+  const age      = parseInt(document.getElementById('f_age').value);
+  const nat      = document.getElementById('f_nat').value.trim().toUpperCase();
+  const height   = parseInt(document.getElementById('f_height').value);
+  const weight   = parseInt(document.getElementById('f_weight').value);
+
+  if (!name || !position || !age || !nat || !height || !weight) {
+    showToast('⚠️ Completa todos los campos.', '#ef4444');
+    return;
+  }
+
+  const stats = {};
+  STATS.forEach(s => { stats[s.key] = parseInt(document.getElementById(`sl_${s.key}`).value); });
+
+  if (editingId) {
+    const idx = players.findIndex(p => p.id === editingId);
+    players[idx] = { id: editingId, name, position, age, nat, height, weight, ...stats };
+    showToast('✅ Jugador actualizado.');
+  } else {
+    players.push({ id: nextId++, name, position, age, nat, height, weight, ...stats });
+    showToast('✅ Jugador registrado.');
+  }
+  closeModal();
+  renderTable();
+}
+
+/* ── MODAL ELIMINAR ── */
+function openDeleteModal(id) {
+  const p = players.find(x => x.id === id);
+  if (!p) return;
+  deletingId = id;
+  document.getElementById('deletePlayerName').textContent = p.name;
+  document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.add('hidden');
+  deletingId = null;
+}
+
+function confirmDelete() {
+  players = players.filter(p => p.id !== deletingId);
+  closeDeleteModal();
+  renderTable();
+  showToast('🗑️ Jugador eliminado.', '#f87171');
+}
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg, bg = '#a3e635') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = bg;
+  t.style.color = bg === '#a3e635' ? '#111811' : '#fff';
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+}
+
+/* ── INIT ── */
+renderTable();
+</script>
+</body>
+</html>

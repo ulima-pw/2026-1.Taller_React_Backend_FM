@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const STATS = [
     { key: 'pac', label: 'Pace (PAC)' },
     { key: 'tec', label: 'Técnica (TEC)' },
@@ -31,7 +33,7 @@ const StatSlider = ({ stat, value, onChange }) => {
                 min="0"
                 max="20"
                 value={value}
-                onChange={(e) => onChange(parseInt(e.target.value))}
+                onChange={(e) => onChange(stat.key, parseInt(e.target.value))}
                 className="w-full accent-[#a3e635]"
             />
         </div>
@@ -39,6 +41,27 @@ const StatSlider = ({ stat, value, onChange }) => {
 };
 
 const PlayerModal = ({ visible, addPlayer }) => {
+    const [playerName, setPlayerName] = useState("")
+    const [stats, setStats] = useState({
+        pac : 0,
+        tec : 0,
+        dri : 0,
+        fin : 0,
+        pas : 0
+    })
+    const [age, setAge] = useState("")
+    const [position, setPosition] = useState(0)
+    const [nationality, setNationality] = useState("")
+    const [height, setHeight] = useState("")
+    const [weight, setWeight] = useState("")
+
+    
+
+    const statsHandlerChange = (stat, value) => {
+        const nuevo = {...stats}
+        nuevo[stat] = value
+        setStats(nuevo)
+    }
 
     return <div id="modal" 
             className={ `${ !visible ? "hidden" : "" } fixed inset-0 z-50 flex items-center justify-center modal-overlay` }>
@@ -104,6 +127,7 @@ const PlayerModal = ({ visible, addPlayer }) => {
                                 <StatSlider
                                     key={stat.key}
                                     stat={stat}
+                                    onChange={statsHandlerChange}
                                 />
                             ))}
                         </div>
@@ -116,7 +140,8 @@ const PlayerModal = ({ visible, addPlayer }) => {
                 <button className="px-4 py-2 text-sm text-gray-300 hover:text-white border border-[#2d5a27] rounded-lg transition-colors">Cancelar</button>
                 <button className="px-5 py-2 text-sm font-semibold bg-[#a3e635] hover:bg-[#bef264] text-[#111811] rounded-lg transition-colors"
                     onClick={ async () => {
-                        await addPlayer( { name: "Lionel Messi", age: 26, nat: "ARG", position: "Delantero", height: 194, weight: 88, pac: 18, tec: 16, dri: 15, fin: 20, pas: 13 } )
+                        console.log(stats)
+                        //await addPlayer( { name: "Lionel Messi", age: 26, nat: "ARG", position: "Delantero", height: 194, weight: 88, pac: 18, tec: 16, dri: 15, fin: 20, pas: 13 } )
                     } }>
                     Guardar
                 </button>

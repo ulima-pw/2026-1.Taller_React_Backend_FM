@@ -51,30 +51,30 @@ const PlayerRow = ({ player, onEdit, onDelete }) => {
                 </div>
             </td>
             <td className="px-3 py-3 text-center">
-                <span className={`text-xs px-2 py-0.5 rounded font-semibold ${posConfig.badge}`}>
-                    {posConfig.abbr}
+                <span className={`text-xs px-2 py-0.5 rounded font-semibold`}>
+                    -
                 </span>
             </td>
             <td className="px-3 py-3 text-center text-gray-300">{player.age}</td>
             <td className="px-3 py-3 text-center text-gray-300 uppercase tracking-widest text-xs">
-                {player.nat}
+                {player.nat.shortName}
             </td>
             <td className="px-3 py-3 text-center text-gray-300">{player.height} cm</td>
             <td className="px-3 py-3 text-center text-gray-300">{player.weight} kg</td>
             <td className="px-3 py-3">
-                <StatCell value={player.pac} />
+                <StatCell value={player.attributes.pac} />
             </td>
             <td className="px-3 py-3">
-                <StatCell value={player.tec} />
+                <StatCell value={player.attributes.tec} />
             </td>
             <td className="px-3 py-3">
-                <StatCell value={player.dri} />
+                <StatCell value={player.attributes.dri} />
             </td>
             <td className="px-3 py-3">
-                <StatCell value={player.fin} />
+                <StatCell value={player.attributes.fin} />
             </td>
             <td className="px-3 py-3">
-                <StatCell value={player.pas} />
+                <StatCell value={player.attributes.pas} />
             </td>
             <td className="px-3 py-3 text-center">
                 <div className="flex items-center justify-center gap-2">

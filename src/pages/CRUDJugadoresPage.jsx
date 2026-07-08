@@ -17,7 +17,7 @@ const CRUDJugadoresPage = () => {
         <StatBar />
         <Filters />
         <PlayerTable players={ viewmodel.players }/>
-        <PlayerModal visible={ true } addPlayer={ viewmodel.addPlayer } />
+        <PlayerModal visible={ false } addPlayer={ viewmodel.addPlayer } />
         <DeleteModal />
     </div>
 }

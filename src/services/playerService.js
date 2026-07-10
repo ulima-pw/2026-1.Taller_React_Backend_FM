@@ -1,4 +1,4 @@
-const RUTA_BACKEND = "http://localhost:5000"
+const RUTA_BACKEND = "https://two026-1-taller-backend-fm.onrender.com"
 
 const playerService = () => {
     const getPlayers = async () => {
